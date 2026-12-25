@@ -50,7 +50,7 @@ function render(){
  let v=document.getElementById('view');
  if(tab==='day'||tab==='week'){
   let a=s.tasks.filter(t=>tab==='week'||t.date===today());
-  v.innerHTML='<div class="panel"><h2 class="heading">'+(tab==='day'?'План на сегодня':'Все задачи')+'</h2><p class="sub">Один шаг за другим — ты справишься.</p><div class="add"><input id="newtask" placeholder="Что нужно сделать?" onkeydown="if(event.key===\\'Enter\\')addTask()"><button class="action" onclick="addTask()">+</button></div>'+
+  v.innerHTML='<div class="panel"><h2 class="heading">'+(tab==='day'?'План на сегодня':'Все задачи')+'</h2><p class="sub">Один шаг за другим — ты справишься.</p><div class="add"><input id="newtask" placeholder="Что нужно сделать?" onkeydown="if(event.key===&quot;Enter&quot;)addTask()"><button class="action" onclick="addTask()">+</button></div>'+
   (a.length?a.map(t=>'<div class="item"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')"><span class="txt '+(t.done?'done':'')+'">'+esc(t.text)+'</span><button class="del" onclick="removeTask('+t.id+')">×</button></div>').join(''):'<div class="empty">Пока пусто. Самое время выдохнуть ☕</div>')+'</div><div class="panel"><span class="small">ПРОГРЕСС · '+a.filter(t=>t.done).length+' / '+a.length+' выполнено</span></div>';
  }
  if(tab==='habits')v.innerHTML='<div class="panel"><h2 class="heading">Маленькие ритуалы</h2><p class="sub">Отмечай привычки каждый день — без гонки за идеалом.</p>'+
