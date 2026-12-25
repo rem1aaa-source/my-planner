@@ -16,27 +16,41 @@ main{max-width:760px;margin:auto;padding:calc(24px + env(safe-area-inset-top)) 1
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted)}h1{font:32px Georgia,serif;margin:7px 0}.date,.sub,.small{color:var(--muted);font-size:13px}
 .tabs{display:flex;gap:7px;overflow:auto;padding-bottom:7px;margin:18px 0 14px}
-.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:10px 14px;border-radius:22px;white-space:nowrap}
-.tab.active,.action{background:var(--dark);color:white}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 8px 24px #594b3810}
+.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:10px 14px;border-radius:22px;white-space:nowrap;transition:background .35s ease,color .35s ease,border-color .35s ease,transform .35s ease,box-shadow .35s ease}
+.tab:active{transform:scale(.96)}.tab.active,.action{background:var(--dark);color:white}.tab.active{border-color:var(--dark);box-shadow:0 4px 12px #62534425}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 8px 24px #594b3810;animation:panelIn .55s cubic-bezier(.2,.75,.25,1) both}
 .heading{font:23px Georgia,serif;margin:0 0 5px}.add{display:flex;gap:8px;margin:14px 0}
-.add input,textarea{min-width:0;flex:1;border:1px solid var(--line);background:#fffdf9;border-radius:12px;padding:12px;color:var(--ink);font:inherit}
-.add button,.action{border:0;border-radius:12px;padding:10px 17px}
-.item,.habit{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.item input,.step input{accent-color:var(--accent);width:18px;height:18px}.txt{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#a69b8e}
-.del{border:0;background:none;color:#a69b8e;font-size:20px}.habit button{margin-left:auto;border:1px solid var(--line);background:#fffdf9;border-radius:18px;padding:7px 12px;color:var(--dark)}
-.habit button.checked{background:var(--dark);color:white}.empty{text-align:center;color:var(--muted);padding:20px}
+.add input,textarea{min-width:0;flex:1;border:1px solid var(--line);background:#fffdf9;border-radius:12px;padding:12px;color:var(--ink);font:inherit;transition:border-color .25s ease,box-shadow .25s ease}
+.add input:focus,textarea:focus,.mini-add input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #9b88721c}
+.add button,.action{border:0;border-radius:12px;padding:10px 17px;transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.add button:active,.action:active,.mini-add button:active{transform:scale(.94)}
+.item,.habit{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);animation:itemIn .38s ease both}
+.item input,.step input{accent-color:var(--accent);width:18px;height:18px;cursor:pointer;transition:transform .25s ease}
+.item input:checked,.step input:checked{animation:checkPop .35s ease}
+.txt{flex:1;overflow-wrap:anywhere;transition:color .3s ease}.done{text-decoration:line-through;color:#a69b8e}
+.del{border:0;background:none;color:#a69b8e;font-size:20px;transition:color .2s ease,transform .2s ease}.del:active{color:var(--dark);transform:scale(.85)}
+.habit button{margin-left:auto;border:1px solid var(--line);background:#fffdf9;border-radius:18px;padding:7px 12px;color:var(--dark);transition:all .3s ease}
+.habit button.checked{background:var(--dark);color:white;box-shadow:0 3px 10px #62534425}
+.empty{text-align:center;color:var(--muted);padding:20px;animation:fadeIn .6s ease both}
 textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6}
-.goal{padding:15px 0;border-bottom:1px solid var(--line)}.goal-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.progress-track{height:7px;background:#e8dfd3;border-radius:10px;overflow:hidden;margin:10px 0}.progress-fill{height:100%;background:var(--accent);border-radius:10px;transition:width .2s}
-.step{display:flex;align-items:center;gap:9px;padding:7px 0}.step span{flex:1;overflow-wrap:anywhere}.step .done{text-decoration:line-through;color:#a69b8e}
-.day-card{background:#fffdf9;border:1px solid var(--line);border-radius:15px;padding:14px;margin:13px 0}
+.goal{padding:15px 0;border-bottom:1px solid var(--line);animation:itemIn .45s ease both}.goal-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.progress-track{height:7px;background:#e8dfd3;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:linear-gradient(100deg,#9b8872 0%,#c7b49c 45%,#9b8872 70%);background-size:220% 100%;border-radius:10px;transition:width .8s cubic-bezier(.2,.75,.25,1);animation:progressShimmer 4.5s ease-in-out infinite}
+.step{display:flex;align-items:center;gap:9px;padding:7px 0;animation:itemIn .3s ease both}.step span{flex:1;overflow-wrap:anywhere}.step .done{text-decoration:line-through;color:#a69b8e}
+.day-card{background:#fffdf9;border:1px solid var(--line);border-radius:15px;padding:14px;margin:13px 0;animation:itemIn .4s ease both}
 .day-head{font:19px Georgia,serif;margin:0 0 7px}.day-card .add{margin:9px 0 2px}.day-card .add input{padding:10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.stat{background:#f1ebe2;border-radius:13px;padding:12px;text-align:center}.stat b{display:block;font:22px Georgia,serif}.stat span{font-size:11px;color:var(--muted)}
-.mini-add{display:flex;gap:7px;margin-top:10px}.mini-add input{min-width:0;flex:1;border:1px solid var(--line);background:#fffdf9;border-radius:10px;padding:9px;font:inherit}
-.mini-add button{border:0;background:var(--dark);color:white;border-radius:10px;padding:8px 13px}
-.foot{text-align:center;color:var(--muted);font:italic 13px Georgia;margin:22px}
+.stat{background:#f1ebe2;border-radius:13px;padding:12px;text-align:center;transition:transform .3s ease,box-shadow .3s ease;animation:fadeIn .55s ease both}.stat:active{transform:scale(.97)}
+.stat b{display:block;font:22px Georgia,serif}.stat span{font-size:11px;color:var(--muted)}
+.mini-add{display:flex;gap:7px;margin-top:10px}.mini-add input{min-width:0;flex:1;border:1px solid var(--line);background:#fffdf9;border-radius:10px;padding:9px;font:inherit;transition:border-color .25s ease,box-shadow .25s ease}
+.mini-add button{border:0;background:var(--dark);color:white;border-radius:10px;padding:8px 13px;transition:transform .25s ease,box-shadow .25s ease}
+.foot{text-align:center;color:var(--muted);font:italic 13px Georgia;margin:22px;animation:fadeIn .8s ease both}
+@keyframes panelIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes itemIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes checkPop{0%{transform:scale(.8)}55%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes progressShimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:420px){.panel{padding:17px}.stats{gap:5px}.stat{padding:10px 5px}}
 </style>
 </head>
@@ -59,25 +73,24 @@ s.goals=s.goals.map((g,i)=>({...g,steps:Array.isArray(g.steps)?g.steps:[],legacy
 const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
 const today=()=>new Date().toISOString().slice(0,10);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dayIndex=()=>((new Date().getDay()+6)%7);
 document.getElementById('date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function render(){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  const v=document.getElementById('view');
  if(tab==='day'){
   const a=s.tasks.filter(t=>t.date===today());
-  v.innerHTML='<div class="panel"><h2 class="heading">План на сегодня</h2><p class="sub">Один шаг за другим — ты справишься.</p><div class="add"><input id="newtask" placeholder="Что нужно сделать?" onkeydown="if(event.key===\'Enter\')addTask()"><button class="action" onclick="addTask()">+</button></div>'+
+  v.innerHTML='<div class="panel"><h2 class="heading">План на сегодня</h2><p class="sub">Один шаг за другим — ты справишься.</p><div class="add"><input id="newtask" placeholder="Что нужно сделать?" onkeydown="if(event.key===\\'Enter\\')addTask()"><button class="action" onclick="addTask()">+</button></div>'+
   (a.length?a.map(t=>'<div class="item"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')"><span class="txt '+(t.done?'done':'')+'">'+esc(t.text)+'</span><button class="del" onclick="removeTask('+t.id+')">×</button></div>').join(''):'<div class="empty">Пока пусто. Самое время выдохнуть ☕</div>')+'</div><div class="panel"><span class="small">ПРОГРЕСС · '+a.filter(t=>t.done).length+' / '+a.length+' выполнено</span></div>';
  }
  if(tab==='week'){
   v.innerHTML='<div class="panel"><h2 class="heading">Планы на неделю</h2><p class="sub">Семь дней — и у каждого свои планы. Здесь всё отдельно от вкладки «День».</p>'+
   s.weekPlans.map((items,i)=>'<div class="day-card"><h3 class="day-head">'+DAYS[i]+'</h3>'+
    (items.length?items.map((p,j)=>'<div class="item"><input type="checkbox" '+(p.done?'checked':'')+' onchange="toggleWeek('+i+','+j+')"><span class="txt '+(p.done?'done':'')+'">'+esc(p.text)+'</span><button class="del" onclick="removeWeek('+i+','+j+')">×</button></div>').join(''):'<div class="small">Планов пока нет</div>')+
-   '<div class="mini-add"><input id="weekinput'+i+'" placeholder="Добавить план..." onkeydown="if(event.key===\'Enter\')addWeek('+i+')"><button onclick="addWeek('+i+')">+</button></div></div>').join('')+'</div>';
+   '<div class="mini-add"><input id="weekinput'+i+'" placeholder="Добавить план..." onkeydown="if(event.key===\\'Enter\\')addWeek('+i+')"><button onclick="addWeek('+i+')">+</button></div></div>').join('')+'</div>';
  }
  if(tab==='habits')v.innerHTML='<div class="panel"><h2 class="heading">Маленькие ритуалы</h2><p class="sub">Отмечай привычки каждый день — без гонки за идеалом.</p>'+
  s.habits.map((h,i)=>'<div class="habit">'+esc(h.name)+'<button class="'+(h.days.includes(today())?'checked':'')+'" onclick="toggleHabit('+i+')">'+(h.days.includes(today())?'✓ Готово':'Отметить')+'</button></div>').join('')+
- '<div class="add"><input id="newhabit" placeholder="Новая привычка" onkeydown="if(event.key===\'Enter\')addHabit()"><button class="action" onclick="addHabit()">+</button></div></div>';
+ '<div class="add"><input id="newhabit" placeholder="Новая привычка" onkeydown="if(event.key===\\'Enter\\')addHabit()"><button class="action" onclick="addHabit()">+</button></div></div>';
  if(tab==='goals'){
   const total=s.goals.reduce((n,g)=>n+g.steps.length,0),done=s.goals.reduce((n,g)=>n+g.steps.filter(x=>x.done).length,0);
   const completed=s.goals.filter(g=>g.steps.length>0&&g.steps.every(x=>x.done)).length;
@@ -88,8 +101,8 @@ function render(){
    s.goals.map((g,i)=>{const count=g.steps.length,finished=g.steps.filter(x=>x.done).length,pct=count?Math.round(finished/count*100):0;return '<div class="goal"><div class="goal-title"><b>'+esc(g.name)+'</b><span class="small">'+pct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
     (g.legacyProgress&&!count?'<div class="small">Ранее был указан прогресс '+g.legacyProgress+'% — теперь отметь конкретные шаги, чтобы считать его автоматически.</div>':'')+
     (g.steps.length?g.steps.map((x,j)=>'<div class="step"><input type="checkbox" '+(x.done?'checked':'')+' onchange="toggleStep('+i+','+j+')"><span class="'+(x.done?'done':'')+'">'+esc(x.text)+'</span><button class="del" onclick="removeStep('+i+','+j+')">×</button></div>').join(''):'<div class="small">Добавь первый шаг к этой цели.</div>')+
-    '<div class="mini-add"><input id="step'+i+'" placeholder="Новый шаг..." onkeydown="if(event.key===\'Enter\')addStep('+i+')"><button onclick="addStep('+i+')">+</button></div></div>';}).join('')+
-   '<div class="add"><input id="newgoal" placeholder="Новая цель" onkeydown="if(event.key===\'Enter\')addGoal()"><button class="action" onclick="addGoal()">+</button></div></div>';
+    '<div class="mini-add"><input id="step'+i+'" placeholder="Новый шаг..." onkeydown="if(event.key===\\'Enter\\')addStep('+i+')"><button onclick="addStep('+i+')">+</button></div></div>';}).join('')+
+   '<div class="add"><input id="newgoal" placeholder="Новая цель" onkeydown="if(event.key===\\'Enter\\')addGoal()"><button class="action" onclick="addGoal()">+</button></div></div>';
  }
  if(tab==='notes'){
   v.innerHTML='<div class="panel"><h2 class="heading">Твои мысли</h2><p class="sub">Идеи, планы и всё, что не хочется забыть.</p><textarea id="notes" placeholder="Начни писать...">'+esc(s.notes||'')+'</textarea></div>';
