@@ -23,11 +23,21 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .add input,textarea{min-width:0;flex:1;border:1px solid var(--line);background:#fffdf9;border-radius:12px;padding:12px;color:var(--ink);font:inherit}
 .add button,.action{border:0;border-radius:12px;padding:10px 17px}
 .item,.habit{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.item input{accent-color:var(--accent);width:18px;height:18px}.txt{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#a69b8e}
+.item input,.step input{accent-color:var(--accent);width:18px;height:18px}.txt{flex:1;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#a69b8e}
 .del{border:0;background:none;color:#a69b8e;font-size:20px}.habit button{margin-left:auto;border:1px solid var(--line);background:#fffdf9;border-radius:18px;padding:7px 12px;color:var(--dark)}
 .habit button.checked{background:var(--dark);color:white}.empty{text-align:center;color:var(--muted);padding:20px}
-textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6}.goal{padding:14px 0;border-bottom:1px solid var(--line)}
-.goal input{width:100%;accent-color:var(--accent)}.foot{text-align:center;color:var(--muted);font:italic 13px Georgia;margin:22px}
+textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6}
+.goal{padding:15px 0;border-bottom:1px solid var(--line)}.goal-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.progress-track{height:7px;background:#e8dfd3;border-radius:10px;overflow:hidden;margin:10px 0}.progress-fill{height:100%;background:var(--accent);border-radius:10px;transition:width .2s}
+.step{display:flex;align-items:center;gap:9px;padding:7px 0}.step span{flex:1;overflow-wrap:anywhere}.step .done{text-decoration:line-through;color:#a69b8e}
+.day-card{background:#fffdf9;border:1px solid var(--line);border-radius:15px;padding:14px;margin:13px 0}
+.day-head{font:19px Georgia,serif;margin:0 0 7px}.day-card .add{margin:9px 0 2px}.day-card .add input{padding:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:#f1ebe2;border-radius:13px;padding:12px;text-align:center}.stat b{display:block;font:22px Georgia,serif}.stat span{font-size:11px;color:var(--muted)}
+.mini-add{display:flex;gap:7px;margin-top:10px}.mini-add input{min-width:0;flex:1;border:1px solid var(--line);background:#fffdf9;border-radius:10px;padding:9px;font:inherit}
+.mini-add button{border:0;background:var(--dark);color:white;border-radius:10px;padding:8px 13px}
+.foot{text-align:center;color:var(--muted);font:italic 13px Georgia;margin:22px}
+@media(max-width:420px){.panel{padding:17px}.stats{gap:5px}.stat{padding:10px 5px}}
 </style>
 </head>
 <body><main>
@@ -37,40 +47,67 @@ textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6}.goal{paddi
 </main>
 <script>
 const KEY='beige-luxury-planner-v1';
+const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 let s=JSON.parse(localStorage.getItem(KEY)||'null')||{
  tasks:[],habits:['Выпить 2 л воды','Прочитать 10 страниц','Прогулка','Утренняя рутина'].map(name=>({name,days:[]})),
  goals:[{name:'Личное развитие',p:0},{name:'Здоровье и энергия',p:0},{name:'Работа и проекты',p:0}],notes:''
-},tab='day';
+};
+let tab='day';
+if(!Array.isArray(s.weekPlans))s.weekPlans=DAYS.map(()=>[]);
+if(!Array.isArray(s.goals))s.goals=[];
+s.goals=s.goals.map((g,i)=>({...g,steps:Array.isArray(g.steps)?g.steps:[],legacyProgress:Number(g.p)||0}));
 const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
 const today=()=>new Date().toISOString().slice(0,10);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayIndex=()=>((new Date().getDay()+6)%7);
 document.getElementById('date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function render(){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- let v=document.getElementById('view');
- if(tab==='day'||tab==='week'){
-  let a=s.tasks.filter(t=>tab==='week'||t.date===today());
-  v.innerHTML='<div class="panel"><h2 class="heading">'+(tab==='day'?'План на сегодня':'Все задачи')+'</h2><p class="sub">Один шаг за другим — ты справишься.</p><div class="add"><input id="newtask" placeholder="Что нужно сделать?" onkeydown="if(event.key===&quot;Enter&quot;)addTask()"><button class="action" onclick="addTask()">+</button></div>'+
+ const v=document.getElementById('view');
+ if(tab==='day'){
+  const a=s.tasks.filter(t=>t.date===today());
+  v.innerHTML='<div class="panel"><h2 class="heading">План на сегодня</h2><p class="sub">Один шаг за другим — ты справишься.</p><div class="add"><input id="newtask" placeholder="Что нужно сделать?" onkeydown="if(event.key===\'Enter\')addTask()"><button class="action" onclick="addTask()">+</button></div>'+
   (a.length?a.map(t=>'<div class="item"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')"><span class="txt '+(t.done?'done':'')+'">'+esc(t.text)+'</span><button class="del" onclick="removeTask('+t.id+')">×</button></div>').join(''):'<div class="empty">Пока пусто. Самое время выдохнуть ☕</div>')+'</div><div class="panel"><span class="small">ПРОГРЕСС · '+a.filter(t=>t.done).length+' / '+a.length+' выполнено</span></div>';
+ }
+ if(tab==='week'){
+  v.innerHTML='<div class="panel"><h2 class="heading">Планы на неделю</h2><p class="sub">Семь дней — и у каждого свои планы. Здесь всё отдельно от вкладки «День».</p>'+
+  s.weekPlans.map((items,i)=>'<div class="day-card"><h3 class="day-head">'+DAYS[i]+'</h3>'+
+   (items.length?items.map((p,j)=>'<div class="item"><input type="checkbox" '+(p.done?'checked':'')+' onchange="toggleWeek('+i+','+j+')"><span class="txt '+(p.done?'done':'')+'">'+esc(p.text)+'</span><button class="del" onclick="removeWeek('+i+','+j+')">×</button></div>').join(''):'<div class="small">Планов пока нет</div>')+
+   '<div class="mini-add"><input id="weekinput'+i+'" placeholder="Добавить план..." onkeydown="if(event.key===\'Enter\')addWeek('+i+')"><button onclick="addWeek('+i+')">+</button></div></div>').join('')+'</div>';
  }
  if(tab==='habits')v.innerHTML='<div class="panel"><h2 class="heading">Маленькие ритуалы</h2><p class="sub">Отмечай привычки каждый день — без гонки за идеалом.</p>'+
  s.habits.map((h,i)=>'<div class="habit">'+esc(h.name)+'<button class="'+(h.days.includes(today())?'checked':'')+'" onclick="toggleHabit('+i+')">'+(h.days.includes(today())?'✓ Готово':'Отметить')+'</button></div>').join('')+
- '<div class="add"><input id="newhabit" placeholder="Новая привычка"><button class="action" onclick="addHabit()">+</button></div></div>';
- if(tab==='goals')v.innerHTML='<div class="panel"><h2 class="heading">Большие мечты, маленькие шаги</h2><p class="sub">Отмечай свой прогресс.</p>'+
- s.goals.map((g,i)=>'<div class="goal"><b>'+esc(g.name)+'</b> · <span id="pct'+i+'">'+g.p+'%</span><input type="range" min="0" max="100" value="'+g.p+'" oninput="setGoal('+i+',this.value)"></div>').join('')+
- '<div class="add"><input id="newgoal" placeholder="Новая цель"><button class="action" onclick="addGoal()">+</button></div></div>';
+ '<div class="add"><input id="newhabit" placeholder="Новая привычка" onkeydown="if(event.key===\'Enter\')addHabit()"><button class="action" onclick="addHabit()">+</button></div></div>';
+ if(tab==='goals'){
+  const total=s.goals.reduce((n,g)=>n+g.steps.length,0),done=s.goals.reduce((n,g)=>n+g.steps.filter(x=>x.done).length,0);
+  const completed=s.goals.filter(g=>g.steps.length>0&&g.steps.every(x=>x.done)).length;
+  const overall=total?Math.round(done/total*100):0;
+  v.innerHTML='<div class="panel"><h2 class="heading">Большие мечты, маленькие шаги</h2><p class="sub">Добавляй шаги к каждой цели и отмечай их по мере выполнения.</p>'+
+   '<div class="progress-track"><div class="progress-fill" style="width:'+overall+'%"></div></div><div class="small">ОБЩИЙ ПРОГРЕСС · '+overall+'% ('+done+' из '+total+' шагов)</div>'+
+   '<div class="stats"><div class="stat"><b>'+s.goals.length+'</b><span>Всего целей</span></div><div class="stat"><b>'+completed+'</b><span>Завершено</span></div><div class="stat"><b>'+done+'/'+total+'</b><span>Шагов готово</span></div></div>'+
+   s.goals.map((g,i)=>{const count=g.steps.length,finished=g.steps.filter(x=>x.done).length,pct=count?Math.round(finished/count*100):0;return '<div class="goal"><div class="goal-title"><b>'+esc(g.name)+'</b><span class="small">'+pct+'%</span></div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div>'+
+    (g.legacyProgress&&!count?'<div class="small">Ранее был указан прогресс '+g.legacyProgress+'% — теперь отметь конкретные шаги, чтобы считать его автоматически.</div>':'')+
+    (g.steps.length?g.steps.map((x,j)=>'<div class="step"><input type="checkbox" '+(x.done?'checked':'')+' onchange="toggleStep('+i+','+j+')"><span class="'+(x.done?'done':'')+'">'+esc(x.text)+'</span><button class="del" onclick="removeStep('+i+','+j+')">×</button></div>').join(''):'<div class="small">Добавь первый шаг к этой цели.</div>')+
+    '<div class="mini-add"><input id="step'+i+'" placeholder="Новый шаг..." onkeydown="if(event.key===\'Enter\')addStep('+i+')"><button onclick="addStep('+i+')">+</button></div></div>';}).join('')+
+   '<div class="add"><input id="newgoal" placeholder="Новая цель" onkeydown="if(event.key===\'Enter\')addGoal()"><button class="action" onclick="addGoal()">+</button></div></div>';
+ }
  if(tab==='notes'){
-  v.innerHTML='<div class="panel"><h2 class="heading">Твои мысли</h2><p class="sub">Идеи, планы и всё, что не хочется забыть.</p><textarea id="notes" placeholder="Начни писать...">'+esc(s.notes)+'</textarea></div>';
+  v.innerHTML='<div class="panel"><h2 class="heading">Твои мысли</h2><p class="sub">Идеи, планы и всё, что не хочется забыть.</p><textarea id="notes" placeholder="Начни писать...">'+esc(s.notes||'')+'</textarea></div>';
   document.getElementById('notes').oninput=e=>{s.notes=e.target.value;save()};
  }
 }
-function addTask(){let x=document.getElementById('newtask');if(x.value.trim()){s.tasks.push({id:Date.now(),text:x.value.trim(),date:today(),done:false});save();render()}}
-function toggleTask(id){let t=s.tasks.find(t=>t.id===id);if(t)t.done=!t.done;save();render()}
+function addTask(){const x=document.getElementById('newtask');if(x.value.trim()){s.tasks.push({id:Date.now(),text:x.value.trim(),date:today(),done:false});save();render()}}
+function toggleTask(id){const t=s.tasks.find(t=>t.id===id);if(t)t.done=!t.done;save();render()}
 function removeTask(id){s.tasks=s.tasks.filter(t=>t.id!==id);save();render()}
-function toggleHabit(i){let a=s.habits[i].days,d=today();s.habits[i].days=a.includes(d)?a.filter(x=>x!==d):[...a,d];save();render()}
-function addHabit(){let x=document.getElementById('newhabit');if(x.value.trim()){s.habits.push({name:x.value.trim(),days:[]});save();render()}}
-function setGoal(i,v){s.goals[i].p=+v;document.getElementById('pct'+i).textContent=v+'%';save()}
-function addGoal(){let x=document.getElementById('newgoal');if(x.value.trim()){s.goals.push({name:x.value.trim(),p:0});save();render()}}
+function addWeek(i){const x=document.getElementById('weekinput'+i);if(x.value.trim()){s.weekPlans[i].push({text:x.value.trim(),done:false});save();render()}}
+function toggleWeek(i,j){s.weekPlans[i][j].done=!s.weekPlans[i][j].done;save();render()}
+function removeWeek(i,j){s.weekPlans[i].splice(j,1);save();render()}
+function toggleHabit(i){const a=s.habits[i].days,d=today();s.habits[i].days=a.includes(d)?a.filter(x=>x!==d):[...a,d];save();render()}
+function addHabit(){const x=document.getElementById('newhabit');if(x.value.trim()){s.habits.push({name:x.value.trim(),days:[]});save();render()}}
+function addStep(i){const x=document.getElementById('step'+i);if(x.value.trim()){s.goals[i].steps.push({text:x.value.trim(),done:false});s.goals[i].legacyProgress=0;save();render()}}
+function toggleStep(i,j){s.goals[i].steps[j].done=!s.goals[i].steps[j].done;save();render()}
+function removeStep(i,j){s.goals[i].steps.splice(j,1);save();render()}
+function addGoal(){const x=document.getElementById('newgoal');if(x.value.trim()){s.goals.push({name:x.value.trim(),steps:[],legacyProgress:0});save();render()}}
 document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;render()}};
 render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
