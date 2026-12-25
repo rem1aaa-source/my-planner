@@ -71,6 +71,20 @@ textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.welcome-screen{display:none}}
 @media(max-width:420px){.panel{padding:17px}.stats{gap:5px}.stat{padding:10px 5px}}
+
+
+.theme-switch{display:flex;align-items:center;gap:7px}
+.theme-switch label{font-size:11px;color:var(--muted)}
+#themeSelect{max-width:118px;border:1px solid var(--line);border-radius:18px;padding:8px 10px;background:var(--paper);color:var(--ink);font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body[data-theme="sage"]{--bg:#e7ece4;--paper:#f7faf5;--ink:#354238;--muted:#7d8b7d;--line:#d2ddd0;--accent:#78917b;--dark:#526b56}
+body[data-theme="rose"]{--bg:#f1e5e3;--paper:#fff9f7;--ink:#493b3a;--muted:#9a817e;--line:#e6d3d0;--accent:#b98782;--dark:#805b59}
+body[data-theme="lavender"]{--bg:#ebe8f1;--paper:#faf9fd;--ink:#403b4c;--muted:#89829b;--line:#dcd6e8;--accent:#9184aa;--dark:#665b7d}
+body[data-theme="dark"]{--bg:#242321;--paper:#302e2a;--ink:#f0e9df;--muted:#b0a596;--line:#49443d;--accent:#b39b7e;--dark:#9b8468}
+body[data-theme="dark"] .add input,body[data-theme="dark"] textarea,body[data-theme="dark"] .mini-add input,body[data-theme="dark"] .habit button{background:#393630;color:var(--ink)}
+body[data-theme="dark"] .day-card{background:#393630}
+body[data-theme="dark"] .stat{background:#3b3832}
+body[data-theme="dark"] .progress-track{background:#49443d}
+body[data-theme="dark"] .welcome-screen{background:rgba(36,35,33,.97)}
 </style>
 </head>
 <body>
@@ -82,7 +96,7 @@ textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6}
   </div>
 </div>
 <main>
-<header><div><div class="eyebrow">YOUR PERSONAL SPACE</div><h1>Beige Planner ✧</h1><div class="date" id="date"></div></div></header>
+<header><div><div class="eyebrow">YOUR PERSONAL SPACE</div><h1>Beige Planner ✧</h1><div class="date" id="date"></div></div><div class="theme-switch"><label for="themeSelect">Тема</label><select id="themeSelect" aria-label="Выбрать тему"><option value="beige">Beige</option><option value="sage">Sage</option><option value="rose">Rose</option><option value="lavender">Lavender</option><option value="dark">Dark</option></select></div></header>
 <nav class="tabs">
 <button class="tab active" data-tab="day">День</button><button class="tab" data-tab="week">Неделя</button><button class="tab" data-tab="habits">Привычки</button><button class="tab" data-tab="goals">Цели</button><button class="tab" data-tab="notes">Заметки</button>
 </nav>
@@ -90,6 +104,19 @@ textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6}
 </main>
 <script>
 'use strict';
+const THEME_KEY='beige-planner-theme';
+const allowedThemes=['beige','sage','rose','lavender','dark'];
+function applyTheme(name){
+ const theme=allowedThemes.includes(name)?name:'beige';
+ document.body.dataset.theme=theme;
+ const picker=document.getElementById('themeSelect');
+ if(picker)picker.value=theme;
+}
+applyTheme(localStorage.getItem(THEME_KEY)||'beige');
+document.getElementById('themeSelect').addEventListener('change',e=>{
+ applyTheme(e.target.value);
+ localStorage.setItem(THEME_KEY,e.target.value);
+});
 const KEY='beige-luxury-planner-v1';
 const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
